@@ -24,6 +24,8 @@ check  "Session 5h : orange à 85 %"                 "$out" $'\033[38;5;208m'
 check  "Session 5h : compte à rebours"              "$out" "reset 2h0"
 check  "Semaine : rouge vif à 97 %"              "$out" $'\033[1;31m'
 
+check  "une jauge par ligne"               "$(printf "%s\n" "$out" | wc -l)" "3"
+
 out=$(render api)
 check  "API : pourcentage calculé"          "$out" "  5%"
 check  "API : fenêtre 1M"                   "$out" "51k/1.0M"

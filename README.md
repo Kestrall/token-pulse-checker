@@ -86,7 +86,7 @@ token-bar s'installe aussi comme **skill Claude Code**. Pas besoin d'éditer de 
 | Seuils, couleurs | Fonction `bar()` dans [`skill/statusline.sh`](skill/statusline.sh) |
 | Dépannage | Préfixe par `TOKEN_BAR_DEBUG=1` : le dernier JSON reçu est écrit dans `~/.claude/skills/token-bar/last-input.json` |
 
-La ligne fait environ 130 colonnes avec les trois jauges. Sur un terminal étroit, baisse `TOKEN_BAR_WIDTH`.
+Chaque jauge a sa propre ligne (environ 60 colonnes au plus). Sur un terminal très étroit, baisse `TOKEN_BAR_WIDTH`.
 
 ## Comment ça marche
 

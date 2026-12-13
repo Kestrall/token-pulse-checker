@@ -6,7 +6,7 @@ input=$(cat)
 
 WIDTH=${TOKEN_BAR_WIDTH:-15}
 
-bar() { # $1 = pourcentage utilisé (0-100), $2 = libellé, $3 = suffixe
+bar() { # $1 = pourcentage utilisé (0-100), $2 = libellé (aligné sur 10 col.), $3 = suffixe
   local pct=${1%.*}; [ -z "$pct" ] && pct=0
   (( pct > 100 )) && pct=100; (( pct < 0 )) && pct=0
   local filled=$(( pct * WIDTH / 100 )) empty color
@@ -18,7 +18,7 @@ bar() { # $1 = pourcentage utilisé (0-100), $2 = libellé, $3 = suffixe
   local full rest
   full=$(printf '%*s' "$filled" ''); full=${full// /█}
   rest=$(printf '%*s' "$empty" '');   rest=${rest// /░}
-  printf "%s ${color}%s\033[2m%s\033[0m %3d%%%s" "$2" "$full" "$rest" "$pct" "$3"
+  printf "%-10s ${color}%s\033[2m%s\033[0m %3d%%%s" "$2" "$full" "$rest" "$pct" "$3"
 }
 
 human() { awk -v n="$1" 'BEGIN{ if(n>=1e6) printf "%.1fM", n/1e6; else if(n>=1e3) printf "%.0fk", n/1e3; else printf "%d", n }'; }
@@ -46,7 +46,7 @@ for win in "five_hour:Session 5h" "seven_day:Semaine"; do
   [ -z "$p" ] && continue
   r=$(jq -r ".rate_limits.${key}.resets_at // empty" <<<"$input")
   suffix=""; [ -n "$r" ] && suffix=" · reset $(until_reset "$r")"
-  out+=" │ $(bar "$p" "$label" "$suffix")"
+  out+="\n$(bar "$p" "$label" "$suffix")"  # une jauge par ligne : rien n'est coupé en fenêtre étroite
 done
 
 printf '%b\n' "$out"
