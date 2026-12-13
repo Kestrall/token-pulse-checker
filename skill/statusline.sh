@@ -18,10 +18,11 @@ fi
 
 # --- Bannière (TPC_BANNER=0 pour la masquer) ------------------------
 banner() { # titre en dégradé orange → magenta, puis le modèle de la session
-  local title="T P C · Token Pulse Checker" grad=(208 209 203 204 205 206 207 213) i c o="" n=0
+  local title="TOKEN PULSE CHECKER" grad=(208 209 203 204 205 206 207 213) i c o="" n=0
+  local nospace=${title// /} letters; letters=${#nospace}  # dégradé étalé une seule fois sur le titre
   for (( i=0; i<${#title}; i++ )); do
     c=${title:i:1}
-    if [ "$c" = " " ]; then o+=" "; else o+="\033[1;38;5;${grad[n % ${#grad[@]}]}m$c"; n=$((n+1)); fi
+    if [ "$c" = " " ]; then o+=" "; else o+="\033[1;38;5;${grad[n * ${#grad[@]} / letters]}m$c"; n=$((n+1)); fi
   done
   local model; model=$(jq -r '.model.display_name // empty' <<<"$input")
   printf '\033[38;5;208m⚡\033[0m %b\033[0m \033[38;5;213m⚡\033[0m%s' "$o" "${model:+ \033[2m· $model\033[0m}"

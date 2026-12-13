@@ -53,7 +53,7 @@ absent "agents : pas de ligne sans transcript" "$(render subscription)" "Agents"
 check  "rtk : tokens économisés"            "$out" " 17% 355k tokens économisés"
 
 out=$(TPC_BANNER=1 render subscription)
-check  "bannière : titre"                   "$out" "T P C · Token Pulse Checker"
+check  "bannière : titre"                   "$out" "TOKEN PULSE CHECKER"
 out=$(TPC_LANG=en render subscription)
 check  "anglais : contexte"                 "$out" "128k/200k · 72k free"
 check  "anglais : semaine"                  "$out" "Week"

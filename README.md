@@ -89,7 +89,7 @@ TPC s'installe aussi comme **skill Claude Code**. Pas besoin d'éditer de fichie
 | Largeur des jauges | Préfixe la commande dans `settings.json` : `TPC_WIDTH=25 ~/.claude/skills/tpc/statusline.sh` (15 par défaut) |
 | Seuils, couleurs | Fonction `bar()` dans [`skill/statusline.sh`](skill/statusline.sh) |
 | Langue | `TPC_LANG=fr` ou `en` (sinon déduite de `$LANG`) |
-| Bannière « ⚡ T P C · Token Pulse Checker ⚡ » | `TPC_BANNER=0` pour la masquer ; titre et dégradé dans `banner()` |
+| Bannière « ⚡ TOKEN PULSE CHECKER ⚡ » | `TPC_BANNER=0` pour la masquer ; titre et dégradé dans `banner()` |
 | Dépannage | Préfixe par `TPC_DEBUG=1` : le dernier JSON reçu est écrit dans `~/.claude/skills/tpc/last-input.json` |
 
 Chaque jauge a sa propre ligne (environ 60 colonnes au plus). Sur un terminal très étroit, baisse `TPC_WIDTH`.
