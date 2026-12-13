@@ -1,0 +1,3 @@
+#!/bin/sh
+# Faux rtk pour les tests : statistiques fixes.
+echo '{"summary":{"total_saved":354914,"avg_savings_pct":17.2}}'

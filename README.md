@@ -18,15 +18,19 @@
 
 ## Pourquoi ?
 
-Claude Code ne montre pas en permanence où tu en es. Résultat : la conversation se compacte au mauvais moment, ou tu tombes sur la limite de ton abonnement en plein travail. **token-bar** affiche trois jauges qui se mettent à jour toute seules :
+Claude Code ne montre pas en permanence où tu en es. Résultat : la conversation se compacte au mauvais moment, ou tu tombes sur la limite de ton abonnement en plein travail. **token-bar** affiche jusqu'à cinq jauges qui se mettent à jour toute seules :
 
 | Jauge | Ce qu'elle montre |
 |---|---|
 | **Contexte** | La mémoire de la conversation en cours : tokens utilisés, taille max, et ce qui reste libre avant que Claude Code compacte |
 | **Session 5h** | Ta consommation sur la fenêtre glissante de 5 h de l'abonnement, et dans combien de temps elle se remet à zéro |
 | **Semaine** | Pareil sur la limite hebdomadaire |
+| **Agents** | La part de la session confiée à des sous-agents sur un modèle moins cher (Sonnet, Haiku…), et l'économie estimée en tokens du modèle principal |
+| **rtk** | Les tokens économisés par rtk en condensant la sortie des commandes (cumul de tous les projets) |
 
-Les jauges **Session 5h** et **Semaine** apparaissent avec un abonnement Pro / Max. En usage API, seule **Contexte** s'affiche.
+Les jauges **Session 5h** et **Semaine** apparaissent avec un abonnement Pro / Max. En usage API, seule **Contexte** s'affiche. **Agents** n'apparaît que si la session a lancé des sous-agents sur un autre modèle, **rtk** que si rtk est installé.
+
+L'économie **Agents** est une estimation : les tokens sont pondérés par leur coût (cache lu 0,1, sortie 5) puis multipliés par l'écart de prix d'entrée avec le modèle principal. Les prix sont figés dans le script.
 
 ## Les couleurs parlent d'elles-mêmes
 

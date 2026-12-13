@@ -3,12 +3,14 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 SCRIPT=skill/statusline.sh
+export PATH="$PWD/tests/bin:$PATH"  # faux rtk : sortie stable
 fail=0
 
 render() { sed "s/RESET/$(( $(date +%s) + 7500 ))/" "tests/fixtures/$1.json" | "$SCRIPT"; }
 
-check() { # $1 = nom, $2 = sortie, $3 = motif attendu (grep -F)
-  if printf '%s' "$2" | grep -qF -- "$3"; then echo "ok   $1"
+plain() { sed 's/\x1b\[[0-9;]*m//g'; }
+check() { # $1 = nom, $2 = sortie, $3 = motif attendu (grep -F), cherché avec puis sans couleurs
+  if printf '%s' "$2" | grep -qF -- "$3" || printf '%s' "$2" | plain | grep -qF -- "$3"; then echo "ok   $1"
   else echo "FAIL $1 : « $3 » absent de :"; printf '%s\n' "$2"; fail=1; fi
 }
 absent() {
@@ -23,8 +25,10 @@ check  "contexte : jaune à 64 %"            "$out" $'\033[33m'
 check  "Session 5h : orange à 85 %"                 "$out" $'\033[38;5;208m'
 check  "Session 5h : compte à rebours"              "$out" "reset 2h0"
 check  "Semaine : rouge vif à 97 %"              "$out" $'\033[1;31m'
+check  "Semaine : alerte à 97 %"                "$out" "97% ⚠"
+check  "barre au huitième près (64 % de 15)"   "$out" "█████████▌·····"
 
-check  "une jauge par ligne"               "$(printf "%s\n" "$out" | wc -l)" "3"
+check  "une jauge par ligne"               "$(printf "%s\n" "$out" | wc -l)" "4"
 
 out=$(render api)
 check  "API : pourcentage calculé"          "$out" "  5%"
@@ -36,5 +40,12 @@ check  "JSON vide : barre à 0 %"            "$out" "  0% 0/200k"
 
 out=$(echo '{"context_window":{"used_percentage":130}}' | "$SCRIPT")
 check  "plafonné à 100 %"                   "$out" "100%"
+
+out=$(render agents)
+# opus 60k (doublon ignoré), sonnet 30k, haiku 10k → 40 % délégué ; éco = 30k×(1−2/4) + 10k×(1−0,1/4) = 24750
+check  "agents : part déléguée"             "$out" " 40% sonnet 30k · haiku 10k"
+check  "agents : économie en éq. opus"      "$out" "~25k éq. opus économisés"
+absent "agents : pas de ligne sans transcript" "$(render subscription)" "Agents"
+check  "rtk : tokens économisés"            "$out" " 17% 355k tokens économisés"
 
 exit $fail

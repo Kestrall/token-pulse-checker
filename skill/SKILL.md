@@ -11,13 +11,17 @@ avec le JSON de session sur stdin. Le skill ne sert qu'à l'installer, le régle
 
 Affichage, une jauge par ligne (lisible même en fenêtre étroite) :
 ```
-Contexte   ████████░░  64% 128k/200k · 72k libres
-Session 5h ███░░░░░░░  42% · reset 2h13
-Semaine    …
+🧠 Contexte   ▕█████████▌·····▏ 64% 128k/200k · 72k libres
+⏳ Session 5h ▕████████████▊··▏ 85% · reset 2h05
+📅 Semaine    ▕██████████████▌▏ 97% ⚠
+🤖 Agents     ▕██████·········▏ 40% sonnet 30k · haiku 10k · ~25k éq. opus économisés
+⚡ rtk        ▕██▌············▏ 17% 355k tokens économisés
 ```
 - `Contexte` : tokens dans la fenêtre de contexte actuelle (input + cache), et ce qui reste avant compaction.
 - `Session 5h` / `Semaine` : quota d'abonnement utilisé et temps avant reset (affiché seulement si Claude Code transmet `rate_limits`).
-- Vert < 60 %, jaune < 80 %, orange < 95 %, rouge à partir de 95 %.
+- `Agents` : part des tokens de la session traitée par des sous-agents sur un autre modèle, et économie estimée en tokens du modèle principal (tokens pondérés par leur coût : cache lu 0,1, sortie 5 ; prix d'entrée $/M figés dans le script). Absente sans sous-agent.
+- `rtk` : taux moyen et tokens économisés par rtk (`rtk gain`, cumul de tous les projets). Absente si rtk n'est pas installé.
+- Vert < 60 %, jaune < 80 %, orange < 95 %, rouge (et ⚠) à partir de 95 %. Les jauges d'économie gardent une couleur fixe : cyan pour Agents, magenta pour rtk.
 
 ## Activer
 Avec jq, ajouter dans `~/.claude/settings.json` sans toucher au reste :
