@@ -115,7 +115,7 @@ fi
 # --- rtk (cumul de tous les projets) -------------------------------------
 if command -v rtk >/dev/null; then
   read -r rsaved rpct < <(rtk gain --text -f json 2>/dev/null | jq -r '.summary | "\(.total_saved // 0) \(.avg_savings_pct // 0)"' 2>/dev/null)
-  [ -n "$rsaved" ] && out+="\n$(bar "$rpct" "⚡" "rtk" " $(human "$rsaved") ${T[tok_saved]}" '\033[35m')"
+  [ -n "$rsaved" ] && out+="\n$(bar "$rpct" "💸" "rtk" " $(human "$rsaved") ${T[tok_saved]}" '\033[35m')"
 fi
 
 # --- Connexions de la session (une pastille par lien, verte = joignable) ---

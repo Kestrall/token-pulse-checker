@@ -15,7 +15,7 @@ Affichage, une jauge par ligne (lisible même en fenêtre étroite) :
 ⏳ Session 5h ▕████████████▊··▏ 85% · reset 2h05
 📅 Semaine    ▕██████████████▌▏ 97% ⚠
 🤖 Agents     ▕██████·········▏ 40% sonnet 30k · haiku 10k · ~25k éq. opus économisés
-⚡ rtk        ▕██▌············▏ 17% 355k tokens économisés
+💸 rtk        ▕██▌············▏ 17% 355k tokens économisés
 ```
 - `Contexte` : tokens dans la fenêtre de contexte actuelle (input + cache), et ce qui reste avant compaction.
 - `Session 5h` / `Semaine` : quota d'abonnement utilisé et temps avant reset (affiché seulement si Claude Code transmet `rate_limits`).

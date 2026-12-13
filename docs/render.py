@@ -3,7 +3,7 @@
 
 Usage : python3 docs/render.py   (requiert google-chrome et ImageMagick)
 """
-import html, json, os, re, shutil, subprocess, tempfile, time
+import html, json, os, re, shutil, subprocess, tempfile, time, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "skill", "statusline.sh")
@@ -48,7 +48,9 @@ def ansi_to_html(s):
         if color: style.append(f"color:{color}")
         if bold: style.append("font-weight:700")
         if dim: style.append("color:#3a4250")
-        text = html.escape(part)
+        # Caractères larges (emojis, 〜) : 2 colonnes exactement, comme dans un terminal, quelle que soit la police
+        text = "".join(f'<span style="display:inline-block;width:2ch;text-align:center">{c}</span>'
+                       if unicodedata.east_asian_width(c) in "WF" else html.escape(c) for c in part)
         out.append(f'<span style="{";".join(style)}">{text}</span>' if style else text)
     return "".join(out)
 
