@@ -1,24 +1,24 @@
 <div align="center">
 
-# ⛽ token-bar
+# ⚡ Token Pulse Checker (TPC)
 
 **Ta conso de tokens Claude Code en un coup d'œil, juste sous le prompt.**
 
-[![CI](https://github.com/Kestrall/claude-token-bar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kestrall/claude-token-bar/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Kestrall/claude-token-bar?color=ff8a1f)](https://github.com/Kestrall/claude-token-bar/releases)
+[![CI](https://github.com/Kestrall/token-pulse-checker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kestrall/token-pulse-checker/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Kestrall/token-pulse-checker?color=ff8a1f)](https://github.com/Kestrall/token-pulse-checker/releases)
 [![License: MIT](https://img.shields.io/badge/licence-MIT-3fb950)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-status_line-D97757?logo=claude&logoColor=white)](https://docs.claude.com/en/docs/claude-code/statusline)
 [![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)](skill/statusline.sh)
 [![Plateformes](https://img.shields.io/badge/Linux_%7C_macOS_%7C_WSL-0f4c75)](#installation)
-[![Stars](https://img.shields.io/github/stars/Kestrall/claude-token-bar?style=social)](https://github.com/Kestrall/claude-token-bar/stargazers)
+[![Stars](https://img.shields.io/github/stars/Kestrall/token-pulse-checker?style=social)](https://github.com/Kestrall/token-pulse-checker/stargazers)
 
-<img src="docs/hero.png" alt="token-bar dans Claude Code : barres Contexte, Session 5h et Semaine sous le prompt" width="100%">
+<img src="docs/hero.png" alt="TPC dans Claude Code : barres Contexte, Session 5h et Semaine sous le prompt" width="100%">
 
 </div>
 
 ## Pourquoi ?
 
-Claude Code ne montre pas en permanence où tu en es. Résultat : la conversation se compacte au mauvais moment, ou tu tombes sur la limite de ton abonnement en plein travail. **token-bar** affiche jusqu'à cinq jauges qui se mettent à jour toute seules :
+Claude Code ne montre pas en permanence où tu en es. Résultat : la conversation se compacte au mauvais moment, ou tu tombes sur la limite de ton abonnement en plein travail. **TPC** affiche jusqu'à cinq jauges qui se mettent à jour toute seules :
 
 | Jauge | Ce qu'elle montre |
 |---|---|
@@ -54,8 +54,8 @@ L'économie **Agents** est une estimation : les tokens sont pondérés par leur 
 Prérequis : `bash` et [`jq`](https://jqlang.org/) (`sudo apt install jq` ou `brew install jq`).
 
 ```bash
-git clone https://github.com/Kestrall/claude-token-bar.git
-cd claude-token-bar
+git clone https://github.com/Kestrall/token-pulse-checker.git
+cd token-pulse-checker
 ./install.sh
 ```
 
@@ -64,9 +64,9 @@ Relance Claude Code : les jauges apparaissent sous le prompt. ✨
 <details>
 <summary>Ce que fait l'installeur</summary>
 
-- copie le skill dans `~/.claude/skills/token-bar/`
+- copie le skill dans `~/.claude/skills/tpc/`
 - ajoute la clé `statusLine` dans `~/.claude/settings.json`, sans toucher au reste
-- sauvegarde l'ancien fichier en `settings.json.bak-token-bar`
+- sauvegarde l'ancien fichier en `settings.json.bak-tpc`
 - te demande avant d'écraser une status line déjà configurée
 - respecte `CLAUDE_CONFIG_DIR` si tu l'utilises
 
@@ -76,7 +76,7 @@ Pour tout retirer : `./uninstall.sh`
 
 ## Pilote-le en parlant à Claude
 
-token-bar s'installe aussi comme **skill Claude Code**. Pas besoin d'éditer de fichiers, demande simplement :
+TPC s'installe aussi comme **skill Claude Code**. Pas besoin d'éditer de fichiers, demande simplement :
 
 > « désactive la barre de tokens »
 > « mets des jauges plus larges »
@@ -86,13 +86,13 @@ token-bar s'installe aussi comme **skill Claude Code**. Pas besoin d'éditer de 
 
 | Quoi | Comment |
 |---|---|
-| Largeur des jauges | Préfixe la commande dans `settings.json` : `TOKEN_BAR_WIDTH=25 ~/.claude/skills/token-bar/statusline.sh` (15 par défaut) |
+| Largeur des jauges | Préfixe la commande dans `settings.json` : `TPC_WIDTH=25 ~/.claude/skills/tpc/statusline.sh` (15 par défaut) |
 | Seuils, couleurs | Fonction `bar()` dans [`skill/statusline.sh`](skill/statusline.sh) |
-| Langue | `TOKEN_BAR_LANG=fr` ou `en` (sinon déduite de `$LANG`) |
-| Bannière « 〜 T O K E N · P U L S E 〜 » | `TOKEN_BAR_BANNER=0` pour la masquer ; titre et dégradé dans `banner()` |
-| Dépannage | Préfixe par `TOKEN_BAR_DEBUG=1` : le dernier JSON reçu est écrit dans `~/.claude/skills/token-bar/last-input.json` |
+| Langue | `TPC_LANG=fr` ou `en` (sinon déduite de `$LANG`) |
+| Bannière « ⚡ T P C · Token Pulse Checker ⚡ » | `TPC_BANNER=0` pour la masquer ; titre et dégradé dans `banner()` |
+| Dépannage | Préfixe par `TPC_DEBUG=1` : le dernier JSON reçu est écrit dans `~/.claude/skills/tpc/last-input.json` |
 
-Chaque jauge a sa propre ligne (environ 60 colonnes au plus). Sur un terminal très étroit, baisse `TOKEN_BAR_WIDTH`.
+Chaque jauge a sa propre ligne (environ 60 colonnes au plus). Sur un terminal très étroit, baisse `TPC_WIDTH`.
 
 ## Ligne Connexions
 

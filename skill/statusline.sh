@@ -2,12 +2,12 @@
 # Barre(s) de progression tokens pour la status line Claude Code.
 # Lit le JSON de session sur stdin (fourni par Claude Code à chaque rafraîchissement).
 input=$(cat)
-[ -n "$TOKEN_BAR_DEBUG" ] && printf '%s' "$input" > "$HOME/.claude/skills/token-bar/last-input.json"
+[ -n "$TPC_DEBUG" ] && printf '%s' "$input" > "$HOME/.claude/skills/tpc/last-input.json"
 
-WIDTH=${TOKEN_BAR_WIDTH:-15}
+WIDTH=${TPC_WIDTH:-15}
 
-# --- Langue : TOKEN_BAR_LANG=fr|en, sinon déduite de $LANG ------------------
-lang=${TOKEN_BAR_LANG:-${LANG:-fr}}
+# --- Langue : TPC_LANG=fr|en, sinon déduite de $LANG ------------------
+lang=${TPC_LANG:-${LANG:-fr}}
 if [[ $lang == en* ]]; then
   declare -A T=([ctx]="Context" [free]="free" [5h]="Session 5h" [7d]="Week" [reset]="reset" [d]="d"
                 [saved]="saved" [eq]="eq." [tok_saved]="tokens saved" [conn]="Links" [direct]="direct")
@@ -16,15 +16,15 @@ else
                 [saved]="économisés" [eq]="éq." [tok_saved]="tokens économisés" [conn]="Connexions" [direct]="direct")
 fi
 
-# --- Bannière (TOKEN_BAR_BANNER=0 pour la masquer) ------------------------
+# --- Bannière (TPC_BANNER=0 pour la masquer) ------------------------
 banner() { # titre en dégradé orange → magenta, puis le modèle de la session
-  local title="T O K E N · P U L S E" grad=(208 209 203 204 205 206 207 213) i c o="" n=0
+  local title="T P C · Token Pulse Checker" grad=(208 209 203 204 205 206 207 213) i c o="" n=0
   for (( i=0; i<${#title}; i++ )); do
     c=${title:i:1}
     if [ "$c" = " " ]; then o+=" "; else o+="\033[1;38;5;${grad[n % ${#grad[@]}]}m$c"; n=$((n+1)); fi
   done
   local model; model=$(jq -r '.model.display_name // empty' <<<"$input")
-  printf '\033[38;5;208m〜\033[0m %b\033[0m \033[38;5;213m〜\033[0m%s' "$o" "${model:+ \033[2m· $model\033[0m}"
+  printf '\033[38;5;208m⚡\033[0m %b\033[0m \033[38;5;213m⚡\033[0m%s' "$o" "${model:+ \033[2m· $model\033[0m}"
 }
 
 bar() { # $1 = % (0-100), $2 = icône, $3 = libellé (aligné sur 10 col.), $4 = suffixe, $5 = couleur fixe (jauges d'économie)
@@ -64,7 +64,7 @@ pct=$(jq -r '.context_window.used_percentage // empty' <<<"$input")
 [ -z "$pct" ] && pct=$(( size > 0 ? used * 100 / size : 0 ))
 left=$(( size - used )); (( left < 0 )) && left=0
 out=$(bar "$pct" "🧠" "${T[ctx]}" " $(human "$used")/$(human "$size") · $(human "$left") ${T[free]}")
-[ "${TOKEN_BAR_BANNER:-1}" = 0 ] || out="$(banner)\n$out"
+[ "${TPC_BANNER:-1}" = 0 ] || out="$(banner)\n$out"
 
 # --- Limites d'abonnement (si Claude Code les fournit) -------------------
 for win in "five_hour:⏳:${T[5h]}" "seven_day:📅:${T[7d]}"; do

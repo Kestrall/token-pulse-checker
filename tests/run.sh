@@ -6,7 +6,7 @@ SCRIPT=skill/statusline.sh
 export PATH="$PWD/tests/bin:$PATH"  # faux rtk : sortie stable
 # Environnement isolé : français, sans bannière (comptage de lignes), config Claude vide, pas de proxy
 CLAUDE_CONFIG_DIR=$(mktemp -d)
-export TOKEN_BAR_LANG=fr TOKEN_BAR_BANNER=0 CLAUDE_CONFIG_DIR
+export TPC_LANG=fr TPC_BANNER=0 CLAUDE_CONFIG_DIR
 unset ANTHROPIC_BASE_URL
 fail=0
 
@@ -52,12 +52,12 @@ check  "agents : économie en éq. opus"      "$out" "~25k éq. opus économisé
 absent "agents : pas de ligne sans transcript" "$(render subscription)" "Agents"
 check  "rtk : tokens économisés"            "$out" " 17% 355k tokens économisés"
 
-out=$(TOKEN_BAR_BANNER=1 render subscription)
-check  "bannière : titre"                   "$out" "T O K E N · P U L S E"
-out=$(TOKEN_BAR_LANG=en render subscription)
+out=$(TPC_BANNER=1 render subscription)
+check  "bannière : titre"                   "$out" "T P C · Token Pulse Checker"
+out=$(TPC_LANG=en render subscription)
 check  "anglais : contexte"                 "$out" "128k/200k · 72k free"
 check  "anglais : semaine"                  "$out" "Week"
-out=$(TOKEN_BAR_LANG=en render agents)
+out=$(TPC_LANG=en render agents)
 check  "anglais : économie"                 "$out" "~25k eq. opus saved"
 
 out=$(render empty)

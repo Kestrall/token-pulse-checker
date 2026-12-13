@@ -1,11 +1,11 @@
 ---
-name: token-bar
+name: tpc
 description: Affiche la consommation de tokens (fenêtre de contexte + limites 5h/7j de l'abonnement) sous forme de barres de progression dans la status line de Claude Code, sous le prompt à côté de « auto mode on ». Utiliser quand l'utilisateur veut activer, désactiver, régler ou dépanner la barre de tokens / jauge de contexte / consommation.
 ---
 
-# token-bar
+# TPC — Token Pulse Checker
 
-Le rendu est fait par `~/.claude/skills/token-bar/statusline.sh`, branché sur la clé
+Le rendu est fait par `~/.claude/skills/tpc/statusline.sh`, branché sur la clé
 `statusLine` de `~/.claude/settings.json`. Claude Code l'exécute à chaque rafraîchissement
 avec le JSON de session sur stdin. Le skill ne sert qu'à l'installer, le régler ou le retirer.
 
@@ -27,7 +27,7 @@ Affichage, une jauge par ligne (lisible même en fenêtre étroite) :
 Avec jq, ajouter dans `~/.claude/settings.json` sans toucher au reste :
 ```bash
 f=~/.claude/settings.json; tmp=$(mktemp)
-jq '.statusLine = {"type":"command","command":"~/.claude/skills/token-bar/statusline.sh","padding":0}' "$f" > "$tmp" && mv "$tmp" "$f"
+jq '.statusLine = {"type":"command","command":"~/.claude/skills/tpc/statusline.sh","padding":0}' "$f" > "$tmp" && mv "$tmp" "$f"
 ```
 
 ## Ligne « Connexions »
@@ -42,12 +42,12 @@ f=~/.claude/settings.json; tmp=$(mktemp); jq 'del(.statusLine)' "$f" > "$tmp" &&
 ```
 
 ## Régler
-- Langue : `TOKEN_BAR_LANG=fr` ou `en` en tête de la commande `statusLine` (sinon déduite de `$LANG`).
-- Bannière « T O K E N · P U L S E » + modèle de la session : `TOKEN_BAR_BANNER=0` pour la masquer ; titre et dégradé dans la fonction `banner()`.
-- Largeur des barres : préfixer la commande par `TOKEN_BAR_WIDTH=25 ` (15 par défaut).
+- Langue : `TPC_LANG=fr` ou `en` en tête de la commande `statusLine` (sinon déduite de `$LANG`).
+- Bannière « T O K E N · P U L S E » + modèle de la session : `TPC_BANNER=0` pour la masquer ; titre et dégradé dans la fonction `banner()`.
+- Largeur des barres : préfixer la commande par `TPC_WIDTH=25 ` (15 par défaut).
 - Seuils / couleurs / libellés : fonction `bar()` du script.
 
 ## Dépanner
-Préfixer la commande par `TOKEN_BAR_DEBUG=1 ` : le dernier JSON reçu est écrit dans
-`~/.claude/skills/token-bar/last-input.json`, ce qui permet de voir les champs réellement fournis.
-Tester hors Claude Code : `echo '{}' | ~/.claude/skills/token-bar/statusline.sh`.
+Préfixer la commande par `TPC_DEBUG=1 ` : le dernier JSON reçu est écrit dans
+`~/.claude/skills/tpc/last-input.json`, ce qui permet de voir les champs réellement fournis.
+Tester hors Claude Code : `echo '{}' | ~/.claude/skills/tpc/statusline.sh`.

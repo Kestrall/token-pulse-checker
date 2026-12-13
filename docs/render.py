@@ -16,13 +16,13 @@ PALETTE = {"32": "#3fb950", "33": "#e3b341", "38;5;208": "#ff8a1f", "31": "#ff55
            "38;5;206": "#ff5fd7", "38;5;207": "#ff5fff", "38;5;213": "#ff87ff"}
 # Rendu reproductible : faux rtk, config Claude vide, pas de proxy, en français
 ENV = dict(os.environ, PATH=os.pathsep.join([os.path.join(ROOT, "tests", "bin"), "/usr/local/bin", "/usr/bin", "/bin"]),
-           CLAUDE_CONFIG_DIR=tempfile.mkdtemp(), TOKEN_BAR_LANG="fr", TOKEN_BAR_BANNER="0")
+           CLAUDE_CONFIG_DIR=tempfile.mkdtemp(), TPC_LANG="fr", TPC_BANNER="0")
 ENV.pop("ANTHROPIC_BASE_URL", None)
 
 
 def statusline(data, banner=False):
     return subprocess.run([SCRIPT], input=json.dumps(data), capture_output=True, text=True, check=True,
-                          env=dict(ENV, TOKEN_BAR_BANNER="1" if banner else "0")).stdout.rstrip("\n")
+                          env=dict(ENV, TPC_BANNER="1" if banner else "0")).stdout.rstrip("\n")
 
 
 def ansi_to_html(s):
@@ -71,6 +71,10 @@ body{margin:0;padding:48px;background:transparent;font-family:'DejaVu Sans Mono'
 """
 
 
+def indent(markup):  # retrait de 2 colonnes sur CHAQUE ligne de la status line
+    return "  " + markup.replace("\n", "\n  ")
+
+
 def page(body, title="claude — ~/mon-projet"):
     return f"""<!doctype html><meta charset=utf-8><style>{CSS}</style>
 <div class=win><div class=bar><span class=dot style="background:#ff5f57"></span>
@@ -104,7 +108,7 @@ hero = "\n".join([
     '<span class=accent>●</span> J\'ai ajouté 14 tests dans <span class=white>tests/test_payment.py</span>, tous au vert.',
     '  <span class=muted>⎿  pytest : 14 passed in 0.82s</span>',
     '<div class=box><span class=accent>&gt;</span> <span style="background:#c9d1d9"> </span></div>'
-    + "  " + ansi_to_html(statusline(real, banner=True)),
+    + indent(ansi_to_html(statusline(real, banner=True))),
     '  <span class=mode>⏵⏵ auto mode on</span> <span class=muted>(shift+tab to cycle)</span>',
 ])
 shoot(page(hero), os.path.join(OUT, "hero.png"))
@@ -125,8 +129,8 @@ with tempfile.TemporaryDirectory() as tmp:
         line = statusline({"context_window": {"context_window_size": 200000, "used_percentage": pct,
                                               "current_usage": {"input_tokens": pct * 2000}}})
         f = os.path.join(tmp, f"{i:03}.png")
-        shoot(page("  " + ansi_to_html(line) + "\n  <span class=mode>⏵⏵ auto mode on</span>",
-                   "claude — token-bar"), f)
+        shoot(page(indent(ansi_to_html(line)) + "\n  <span class=mode>⏵⏵ auto mode on</span>",
+                   "claude — tpc"), f)
         frames.append(f)
     # cadres de taille identique, posés sur un dégradé opaque (le GIF gère mal la transparence)
     sizes = [tuple(map(int, subprocess.run(["magick", "identify", "-format", "%w %h", f],
