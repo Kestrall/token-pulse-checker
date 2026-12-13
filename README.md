@@ -88,9 +88,22 @@ token-bar s'installe aussi comme **skill Claude Code**. Pas besoin d'éditer de 
 |---|---|
 | Largeur des jauges | Préfixe la commande dans `settings.json` : `TOKEN_BAR_WIDTH=25 ~/.claude/skills/token-bar/statusline.sh` (15 par défaut) |
 | Seuils, couleurs | Fonction `bar()` dans [`skill/statusline.sh`](skill/statusline.sh) |
+| Langue | `TOKEN_BAR_LANG=fr` ou `en` (sinon déduite de `$LANG`) |
+| Bannière « 〜 T O K E N · P U L S E 〜 » | `TOKEN_BAR_BANNER=0` pour la masquer ; titre et dégradé dans `banner()` |
 | Dépannage | Préfixe par `TOKEN_BAR_DEBUG=1` : le dernier JSON reçu est écrit dans `~/.claude/skills/token-bar/last-input.json` |
 
 Chaque jauge a sa propre ligne (environ 60 colonnes au plus). Sur un terminal très étroit, baisse `TOKEN_BAR_WIDTH`.
+
+## Ligne Connexions
+
+La dernière ligne affiche une pastille par lien de la session (● vert = joignable, ● rouge = coupé) :
+
+- **API** : `direct`, ou le proxy défini par `ANTHROPIC_BASE_URL` s'il écoute. Pour rtk-proxy, elle ajoute le statut du dernier appel vers Anthropic.
+- **MCP** : chaque serveur déclaré dans `~/.claude.json` dont le processus tourne.
+- **Hooks** : chaque commande appelée par un hook de `settings.json` est-elle installée ?
+- **guardian** : affiché seulement si claude-token-guardian est installé.
+
+Ce ne sont que des tests locaux, sans aucun appel réseau à chaque rafraîchissement.
 
 ## Comment ça marche
 

@@ -10,12 +10,19 @@ SCRIPT = os.path.join(ROOT, "skill", "statusline.sh")
 OUT = os.path.join(ROOT, "docs")
 CHROME = shutil.which("google-chrome") or shutil.which("chromium")
 
-PALETTE = {"32": "#3fb950", "33": "#e3b341", "38;5;208": "#ff8a1f", "31": "#ff5555"}
+PALETTE = {"32": "#3fb950", "33": "#e3b341", "38;5;208": "#ff8a1f", "31": "#ff5555", "35": "#c792ea", "36": "#56d4dd",
+           # dégradé de la bannière
+           "38;5;209": "#ff875f", "38;5;203": "#ff5f5f", "38;5;204": "#ff5f87", "38;5;205": "#ff5faf",
+           "38;5;206": "#ff5fd7", "38;5;207": "#ff5fff", "38;5;213": "#ff87ff"}
+# Rendu reproductible : faux rtk, config Claude vide, pas de proxy, en français
+ENV = dict(os.environ, PATH=os.pathsep.join([os.path.join(ROOT, "tests", "bin"), "/usr/local/bin", "/usr/bin", "/bin"]),
+           CLAUDE_CONFIG_DIR=tempfile.mkdtemp(), TOKEN_BAR_LANG="fr", TOKEN_BAR_BANNER="0")
+ENV.pop("ANTHROPIC_BASE_URL", None)
 
 
-def statusline(data):
-    return subprocess.run([SCRIPT], input=json.dumps(data), capture_output=True,
-                          text=True, check=True).stdout.rstrip("\n")
+def statusline(data, banner=False):
+    return subprocess.run([SCRIPT], input=json.dumps(data), capture_output=True, text=True, check=True,
+                          env=dict(ENV, TOKEN_BAR_BANNER="1" if banner else "0")).stdout.rstrip("\n")
 
 
 def ansi_to_html(s):
@@ -30,6 +37,8 @@ def ansi_to_html(s):
                 dim = True
             elif code == "1;31":
                 color, bold = PALETTE["31"], True
+            elif code.startswith("1;") and code[2:] in PALETTE:
+                color, bold = PALETTE[code[2:]], True
             elif code in PALETTE:
                 color = PALETTE[code]
             continue
@@ -93,7 +102,7 @@ hero = "\n".join([
     '<span class=accent>●</span> J\'ai ajouté 14 tests dans <span class=white>tests/test_payment.py</span>, tous au vert.',
     '  <span class=muted>⎿  pytest : 14 passed in 0.82s</span>',
     '<div class=box><span class=accent>&gt;</span> <span style="background:#c9d1d9"> </span></div>'
-    + "  " + ansi_to_html(statusline(real)),
+    + "  " + ansi_to_html(statusline(real, banner=True)),
     '  <span class=mode>⏵⏵ auto mode on</span> <span class=muted>(shift+tab to cycle)</span>',
 ])
 shoot(page(hero), os.path.join(OUT, "hero.png"))

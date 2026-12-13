@@ -4,6 +4,10 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 SCRIPT=skill/statusline.sh
 export PATH="$PWD/tests/bin:$PATH"  # faux rtk : sortie stable
+# Environnement isolé : français, sans bannière (comptage de lignes), config Claude vide, pas de proxy
+CLAUDE_CONFIG_DIR=$(mktemp -d)
+export TOKEN_BAR_LANG=fr TOKEN_BAR_BANNER=0 CLAUDE_CONFIG_DIR
+unset ANTHROPIC_BASE_URL
 fail=0
 
 render() { sed "s/RESET/$(( $(date +%s) + 7500 ))/" "tests/fixtures/$1.json" | "$SCRIPT"; }
@@ -28,7 +32,7 @@ check  "Semaine : rouge vif à 97 %"              "$out" $'\033[1;31m'
 check  "Semaine : alerte à 97 %"                "$out" "97% ⚠"
 check  "barre au huitième près (64 % de 15)"   "$out" "█████████▌·····"
 
-check  "une jauge par ligne"               "$(printf "%s\n" "$out" | wc -l)" "4"
+check  "une jauge par ligne (+ connexions)" "$(printf "%s\n" "$out" | wc -l)" "5"
 
 out=$(render api)
 check  "API : pourcentage calculé"          "$out" "  5%"
@@ -47,5 +51,18 @@ check  "agents : part déléguée"             "$out" " 40% sonnet 30k · haiku 
 check  "agents : économie en éq. opus"      "$out" "~25k éq. opus économisés"
 absent "agents : pas de ligne sans transcript" "$(render subscription)" "Agents"
 check  "rtk : tokens économisés"            "$out" " 17% 355k tokens économisés"
+
+out=$(TOKEN_BAR_BANNER=1 render subscription)
+check  "bannière : titre"                   "$out" "T O K E N · P U L S E"
+out=$(TOKEN_BAR_LANG=en render subscription)
+check  "anglais : contexte"                 "$out" "128k/200k · 72k free"
+check  "anglais : semaine"                  "$out" "Week"
+out=$(TOKEN_BAR_LANG=en render agents)
+check  "anglais : économie"                 "$out" "~25k eq. opus saved"
+
+out=$(render empty)
+check  "connexions : API directe"           "$out" "API direct"
+out=$(ANTHROPIC_BASE_URL=http://127.0.0.1:1 render empty)
+check  "connexions : proxy coupé en rouge"  "$out" $'API→proxy:1 \033[31m●'
 
 exit $fail

@@ -30,12 +30,20 @@ f=~/.claude/settings.json; tmp=$(mktemp)
 jq '.statusLine = {"type":"command","command":"~/.claude/skills/token-bar/statusline.sh","padding":0}' "$f" > "$tmp" && mv "$tmp" "$f"
 ```
 
+## Ligne « Connexions »
+Une pastille par lien de la session (verte = joignable, rouge = coupé) : l'API, via `ANTHROPIC_BASE_URL`
+(`rtk-proxy:8080`, avec le statut du dernier appel vers Anthropic lu dans `~/.config/rtk/llm-proxy/rtk-proxy.db`),
+claude-token-guardian (`:8787`), chaque serveur MCP de `~/.claude.json` (processus lancé), et les hooks rtk/graphify
+(commande présente). Ce ne sont que des tests locaux, sans aucun appel réseau.
+
 ## Désactiver
 ```bash
 f=~/.claude/settings.json; tmp=$(mktemp); jq 'del(.statusLine)' "$f" > "$tmp" && mv "$tmp" "$f"
 ```
 
 ## Régler
+- Langue : `TOKEN_BAR_LANG=fr` ou `en` en tête de la commande `statusLine` (sinon déduite de `$LANG`).
+- Bannière « T O K E N · P U L S E » + modèle de la session : `TOKEN_BAR_BANNER=0` pour la masquer ; titre et dégradé dans la fonction `banner()`.
 - Largeur des barres : préfixer la commande par `TOKEN_BAR_WIDTH=25 ` (15 par défaut).
 - Seuils / couleurs / libellés : fonction `bar()` du script.
 
