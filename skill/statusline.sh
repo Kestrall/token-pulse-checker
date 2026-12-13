@@ -82,7 +82,9 @@ if [ -f "$tr" ]; then
           ($mm | short) ] | @tsv end')
   if [ -n "$deleg" ]; then
     IFS=$'\t' read -r dpct dlist dsaved dmain <<<"$deleg"
-    detail=""; set -- $dlist
+    detail=""
+    # shellcheck disable=SC2086 # découpage voulu : "modèle tokens modèle tokens…"
+    set -- $dlist
     while [ $# -ge 2 ]; do detail+=" $1 $(human "$2") ·"; shift 2; done
     out+="\n$(bar "$dpct" "🤖" "Agents" "${detail} ~$(human "$dsaved") éq. $dmain économisés" '\033[36m')"
   fi
